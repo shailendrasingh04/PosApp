@@ -1,0 +1,101 @@
+<div class="customer-list-container">
+  <div class="header">
+    <h1>Customer Management</h1>
+    <div class="actions">
+      <button class="btn btn-primary" routerLink="/customers/new">Add New Customer</button>
+      <button class="btn btn-secondary" (click)="onExport()">Export to CSV</button>
+    </div>
+  </div>
+
+  <div class="search-bar">
+    <input
+      type="text"
+      [(ngModel)]="searchTerm"
+      (keyup.enter)="onSearch()"
+      placeholder="Search by name, email, company, or phone..."
+      class="search-input"
+    />
+    <button class="btn btn-search" (click)="onSearch()">Search</button>
+  </div>
+
+  <div *ngIf="error" class="error-message">{{ error }}</div>
+
+  <div *ngIf="loading" class="loading">Loading...</div>
+
+  <div *ngIf="!loading && customers.length === 0" class="no-data">
+    No customers found.
+  </div>
+
+  <div *ngIf="!loading && customers.length > 0" class="table-container">
+    <table class="customer-table">
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Email</th>
+          <th>Phone</th>
+          <th>Company</th>
+          <th>City</th>
+          <th>State</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let customer of customers">
+          <td>{{ customer.firstName }} {{ customer.lastName }}</td>
+          <td>{{ customer.email }}</td>
+          <td>{{ customer.phone || 'N/A' }}</td>
+          <td>{{ customer.company || 'N/A' }}</td>
+          <td>{{ customer.city || 'N/A' }}</td>
+          <td>{{ customer.state || 'N/A' }}</td>
+          <td class="actions-cell">
+            <button
+              class="btn btn-sm btn-info"
+              [routerLink]="['/customers', customer.id]"
+              title="View Details">
+              View
+            </button>
+            <button
+              class="btn btn-sm btn-warning"
+              [routerLink]="['/customers', customer.id, 'edit']"
+              title="Edit">
+              Edit
+            </button>
+            <button
+              class="btn btn-sm btn-danger"
+              (click)="onDelete(customer.id)"
+              title="Delete">
+              Delete
+            </button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="pagination" *ngIf="pagedResult">
+      <div class="pagination-info">
+        Showing {{ (currentPage - 1) * pageSize + 1 }} to {{ Math.min(currentPage * pageSize, pagedResult.totalCount) }} of {{ pagedResult.totalCount }} customers
+      </div>
+      <div class="pagination-controls">
+        <button
+          class="btn btn-sm"
+          (click)="onPageChange(currentPage - 1)"
+          [disabled]="currentPage === 1">
+          Previous
+        </button>
+        <button
+          *ngFor="let page of pages"
+          class="btn btn-sm"
+          [class.active]="page === currentPage"
+          (click)="onPageChange(page)">
+          {{ page }}
+        </button>
+        <button
+          class="btn btn-sm"
+          (click)="onPageChange(currentPage + 1)"
+          [disabled]="currentPage === pagedResult.totalPages">
+          Next
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
